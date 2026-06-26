@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birthday Paradox — Varshika Jain</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Arial, sans-serif; background: #f8f7f4; color: #1a1a1a; min-height: 100vh; padding: 28px 20px; }
+.wrap { max-width: 720px; margin: 0 auto; }
+.badge { display: inline-block; font-size: 11px; padding: 2px 10px; border-radius: 99px; background: #EEEDFE; color: #3C3489; font-weight: 500; margin-left: 8px; vertical-align: middle; }
+h1 { font-size: 22px; font-weight: 500; margin-bottom: 4px; color: #1a1a1a; }
+.subtitle { font-size: 13px; color: #888; margin-bottom: 28px; }
+.hero { text-align: center; margin: 24px 0; }
+.prob-number { font-size: 80px; font-weight: 500; line-height: 1; color: #534AB7; transition: color 0.4s; }
+.prob-label { font-size: 14px; color: #888; margin-top: 6px; }
+.slider-row { display: flex; align-items: center; gap: 16px; margin: 24px 0; }
+.slider-row label { font-size: 13px; color: #555; white-space: nowrap; }
+.slider-row input[type=range] { flex: 1; accent-color: #534AB7; }
+.slider-val { font-size: 20px; font-weight: 500; min-width: 60px; text-align: right; color: #1a1a1a; }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px; }
+.card { background: #fff; border: 0.5px solid #e0ddd5; border-radius: 12px; padding: 16px; text-align: center; }
+.card .lbl { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+.card .val { font-size: 22px; font-weight: 500; color: #1a1a1a; }
+.card .val.purple { color: #534AB7; }
+.card .val.green  { color: #0F6E56; }
+.card .val.coral  { color: #993C1D; }
+.chart-wrap { background: #fff; border: 0.5px solid #e0ddd5; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+.chart-title { font-size: 13px; font-weight: 500; color: #555; margin-bottom: 12px; }
+.bar-chart { display: flex; flex-direction: column; gap: 3px; }
+.bar-row { display: flex; align-items: center; gap: 8px; height: 18px; }
+.bar-n { font-size: 11px; color: #aaa; width: 24px; text-align: right; flex-shrink: 0; }
+.bar-bg { flex: 1; background: #f0ede8; border-radius: 4px; height: 14px; overflow: hidden; position: relative; }
+.bar-fill { height: 100%; border-radius: 4px; transition: width 0.3s; }
+.bar-pct { font-size: 11px; color: #888; width: 38px; text-align: left; flex-shrink: 0; }
+.surprise-box { background: #EEEDFE; border-radius: 12px; padding: 16px 20px; margin-bottom: 20px; border: 0.5px solid #AFA9EC; }
+.surprise-box p { font-size: 14px; color: #26215C; line-height: 1.7; }
+.milestone-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.milestone { font-size: 12px; padding: 4px 12px; border-radius: 99px; background: #fff; border: 0.5px solid #AFA9EC; color: #534AB7; }
+.guess-section { background: #fff; border: 0.5px solid #e0ddd5; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+.guess-section h3 { font-size: 14px; font-weight: 500; margin-bottom: 12px; color: #1a1a1a; }
+.guess-options { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.guess-btn { font-size: 13px; padding: 8px 18px; border-radius: 8px; border: 0.5px solid #d0cdc5; background: #fff; color: #333; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+.guess-btn:hover { background: #f0ede8; }
+.guess-result { font-size: 13px; padding: 10px 14px; border-radius: 8px; display: none; font-weight: 500; }
+.guess-result.correct { background: #E1F5EE; color: #085041; }
+.guess-result.wrong   { background: #FAECE7; color: #712B13; }
+.footer { font-size: 12px; color: #bbb; text-align: center; margin-top: 20px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden">Interactive birthday paradox calculator showing probability two people in a group share a birthday</h2>
+
+  <h1>The Birthday Paradox <span class="badge">Portfolio Project</span></h1>
+  <p class="subtitle">How many people do you need in a room for a 50% chance two of them share a birthday? The answer will surprise you.</p>
+
+  <div class="guess-section">
+    <h3>Before you explore — what is your guess?</h3>
+    <p style="font-size:13px;color:#888;margin-bottom:12px;">How many people do you think you need for a 50% chance of a shared birthday?</p>
+    <div class="guess-options">
+      <button class="guess-btn" onclick="makeGuess(this, false)">About 90 people</button>
+      <button class="guess-btn" onclick="makeGuess(this, false)">About 180 people</button>
+      <button class="guess-btn" onclick="makeGuess(this, true)">About 23 people</button>
+      <button class="guess-btn" onclick="makeGuess(this, false)">About 50 people</button>
+    </div>
+    <div class="guess-result" id="guess-result"></div>
+  </div>
+
+  <div class="hero">
+    <div class="prob-number" id="prob-display">50.7%</div>
+    <div class="prob-label">probability that at least two people share a birthday</div>
+  </div>
+
+  <div class="slider-row">
+    <label>People in the room</label>
+    <input type="range" id="n-slider" min="2" max="70" value="23" step="1" oninput="update(this.value)">
+    <span class="slider-val" id="n-display">23 people</span>
+  </div>
+
+  <div class="cards">
+    <div class="card"><div class="lbl">People</div><div class="val purple" id="card-n">23</div></div>
+    <div class="card"><div class="lbl">Probability</div><div class="val green" id="card-p">50.7%</div></div>
+    <div class="card"><div class="lbl">Pairs of people</div><div class="val coral" id="card-pairs">253</div></div>
+  </div>
+
+  <div class="surprise-box">
+    <p id="insight-text">With just 23 people, there is already a 50.7% chance two of them share a birthday. Most people guess you need over 100. The reason it works so fast is that 23 people create 253 unique pairs — and each pair is a chance for a match.</p>
+    <div class="milestone-row">
+      <span class="milestone">23 people → 50%</span>
+      <span class="milestone">32 people → 75%</span>
+      <span class="milestone">57 people → 99%</span>
+      <span class="milestone">70 people → 99.9%</span>
+    </div>
+  </div>
+
+  <div class="chart-wrap">
+    <div class="chart-title">Probability by group size — drag the slider to see where you land</div>
+    <div class="bar-chart" id="bar-chart"></div>
+  </div>
+
+  <div class="footer">Birthday Paradox Calculator · Varshika Jain · BS Data Science, IIT Madras · CCL Portfolio</div>
+</div>
+
+<script>
+function birthdayProb(n) {
+  let p = 1;
+  for (let i = 0; i < n; i++) p *= (365 - i) / 365;
+  return 1 - p;
+}
+
+const MILESTONES = [5,10,15,20,23,25,30,35,40,45,50,57,60,65,70];
+
+function getColor(prob) {
+  if (prob < 0.25) return '#534AB7';
+  if (prob < 0.5)  return '#0F6E56';
+  if (prob < 0.75) return '#854F0B';
+  return '#993C1D';
+}
+
+function getInsight(n, prob) {
+  const pct = (prob * 100).toFixed(1);
+  const pairs = Math.round(n * (n-1) / 2);
+  if (n < 10) return `With only ${n} people there is a ${pct}% chance. It seems low but there are already ${pairs} unique pairs — every pair is a shot at a match.`;
+  if (n < 23) return `At ${n} people the probability is ${pct}%. You are getting close to the famous 23-person threshold where it crosses 50%.`;
+  if (n === 23) return `With just 23 people there is already a ${pct}% chance two of them share a birthday. Most people guess you need over 100. The reason it works so fast is that 23 people create ${pairs} unique pairs — and each pair is a chance for a match.`;
+  if (n < 40) return `At ${n} people the probability is ${pct}%. The ${pairs} unique pairs in this room make a shared birthday more likely than not.`;
+  if (n < 57) return `At ${n} people you are at ${pct}%. Almost certain. The ${pairs} unique pairs in this room make it very hard to avoid a shared birthday.`;
+  return `At ${n} people the probability is ${pct}% — essentially certain. There are ${pairs} unique pairs in this room. It would be remarkable if nobody shared a birthday.`;
+}
+
+function buildChart(current) {
+  const container = document.getElementById('bar-chart');
+  container.innerHTML = '';
+  MILESTONES.forEach(n => {
+    const prob = birthdayProb(n);
+    const pct = (prob * 100).toFixed(0);
+    const isActive = n <= current;
+    const row = document.createElement('div');
+    row.className = 'bar-row';
+    row.innerHTML = `
+      <span class="bar-n">${n}</span>
+      <div class="bar-bg">
+        <div class="bar-fill" style="width:${pct}%;background:${isActive ? getColor(prob) : '#d0cdc5'};opacity:${isActive?1:0.4}"></div>
+      </div>
+      <span class="bar-pct" style="color:${isActive?getColor(prob):'#bbb'};font-weight:${n===current||(!MILESTONES.includes(current)&&n===MILESTONES.find(m=>m>=current))?'600':'400'}">${pct}%</span>
+    `;
+    container.appendChild(row);
+  });
+}
+
+function update(n) {
+  n = parseInt(n);
+  const prob = birthdayProb(n);
+  const pct = (prob * 100).toFixed(1);
+  const pairs = Math.round(n * (n - 1) / 2);
+  const col = getColor(prob);
+
+  document.getElementById('prob-display').textContent = pct + '%';
+  document.getElementById('prob-display').style.color = col;
+  document.getElementById('n-display').textContent = n + ' people';
+  document.getElementById('card-n').textContent = n;
+  document.getElementById('card-p').textContent = pct + '%';
+  document.getElementById('card-pairs').textContent = pairs.toLocaleString();
+  document.getElementById('insight-text').textContent = getInsight(n, prob);
+  buildChart(n);
+}
+
+function makeGuess(btn, correct) {
+  const res = document.getElementById('guess-result');
+  res.className = 'guess-result ' + (correct ? 'correct' : 'wrong');
+  res.textContent = correct
+    ? '✓ Correct! Only 23 people gives you a 50.7% chance. Most people never believe it until they see the maths.'
+    : '✗ Most people guess too high. The real answer is just 23 people — drag the slider and see why.';
+  res.style.display = 'block';
+  document.querySelectorAll('.guess-btn').forEach(b => b.style.opacity = '0.5');
+  btn.style.opacity = '1';
+  btn.style.background = correct ? '#E1F5EE' : '#FAECE7';
+  btn.style.borderColor = correct ? '#0F6E56' : '#993C1D';
+  btn.style.color = correct ? '#085041' : '#712B13';
+}
+
+update(23);
+</script>
+</body>
+</html>
